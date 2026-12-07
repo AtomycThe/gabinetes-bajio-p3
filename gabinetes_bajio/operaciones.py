@@ -134,6 +134,9 @@ class Operaciones:
         s = self.s
         with s.bd.transaccion():
             gab = s.gabinetes.obtener(id_gabinete)
+            if gab["estado"] != "terminado":       # evita sumar dos veces el mismo gabinete
+                raise TransicionInvalidaError(
+                    f"Gabinete '{id_gabinete}' esta '{gab['estado']}'; solo se almacena si esta 'terminado'")
             orden = s.ordenes.obtener(gab["id_orden"])
             s.gabinetes.actualizar(id_gabinete, estado="almacenado", id_estacion=None)
             alm = s.almacenes.obtener(orden["id_almacen"])
@@ -148,6 +151,9 @@ class Operaciones:
         s = self.s
         with s.bd.transaccion():
             pedido = s.pedidos.obtener(id_pedido)
+            if pedido["estado"] != "pendiente":    # evita restar dos veces la ocupacion del almacen
+                raise TransicionInvalidaError(
+                    f"Pedido '{id_pedido}' esta '{pedido['estado']}'; solo se despacha si esta 'pendiente'")
             orden = s.ordenes.obtener(pedido["id_orden"])
             if orden["estado"] != "completada":
                 raise ReglaNegocioError(

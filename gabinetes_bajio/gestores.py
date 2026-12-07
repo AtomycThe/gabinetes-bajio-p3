@@ -1,6 +1,22 @@
 """Gestores con reglas propias: inventario, solicitud, almacen y registro de produccion."""
-from .excepciones import ReglaNegocioError, StockInsuficienteError, ValidacionError
+import math
+
+from .excepciones import (IntegridadReferencialError, ReglaNegocioError, StockInsuficienteError,
+                          ValidacionError)
 from .gestor import Gestor
+
+
+def cantidad_positiva(valor, operacion):
+    """Convierte la cantidad de un movimiento a numero; debe ser finita y mayor que cero."""
+    try:
+        if isinstance(valor, bool):
+            raise ValueError
+        cantidad = float(valor)
+    except (TypeError, ValueError):
+        raise ValidacionError(f"la cantidad a {operacion} debe ser un numero: {valor!r}") from None
+    if not math.isfinite(cantidad) or cantidad <= 0:
+        raise ValidacionError(f"la cantidad a {operacion} debe ser mayor que cero: {valor!r}")
+    return cantidad
 
 
 class GestorInventario(Gestor):
@@ -8,8 +24,7 @@ class GestorInventario(Gestor):
 
     def retirar(self, id_material, cantidad):
         """RN-02/RN-03: el retiro debe ser > 0 y el inventario resultante no puede quedar bajo el stock minimo."""
-        if cantidad <= 0:
-            raise ValidacionError("la cantidad a retirar debe ser mayor que cero")
+        cantidad = cantidad_positiva(cantidad, "retirar")
         material = self.obtener(id_material)
         if material["stock_actual"] - cantidad < material["stock_minimo"]:
             raise StockInsuficienteError(
@@ -18,8 +33,7 @@ class GestorInventario(Gestor):
         return self.actualizar(id_material, stock_actual=material["stock_actual"] - cantidad)
 
     def ingresar(self, id_material, cantidad):
-        if cantidad <= 0:
-            raise ValidacionError("la cantidad a ingresar debe ser mayor que cero")
+        cantidad = cantidad_positiva(cantidad, "ingresar")
         material = self.obtener(id_material)
         return self.actualizar(id_material, stock_actual=material["stock_actual"] + cantidad)
 
@@ -67,6 +81,8 @@ class GestorGabinete(Gestor):
         origen, destino = actual["id_estacion"], (cambios.get("id_estacion", actual["id_estacion"]) or None)
         if origen and destino and destino != origen:
             estaciones = {e["id_estacion"]: e for e in self.bd.filas["EstacionProduccion"]}
+            if destino not in estaciones:
+                raise IntegridadReferencialError(f"Gabinete '{pk}': la estacion '{destino}' no existe")
             if estaciones[destino]["secuencia"] != estaciones[origen]["secuencia"] + 1:
                 raise ReglaNegocioError(f"Gabinete '{pk}': {destino} no es la estacion siguiente de {origen}")
             if estaciones[origen]["tiempo_inspeccion"] > 0:

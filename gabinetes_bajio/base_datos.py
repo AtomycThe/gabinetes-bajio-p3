@@ -1,12 +1,13 @@
 """Persistencia en CSV con transacciones en memoria (snapshot y restauracion)."""
 import copy
 import csv
+import math
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 
 from .esquemas import TABLAS, TABLAS_POR_NOMBRE
-from .excepciones import ValidacionError
+from .excepciones import IntegridadReferencialError, RegistroDuplicadoError, ValidacionError
 
 
 def convertir(campo, valor):
@@ -16,12 +17,16 @@ def convertir(campo, valor):
             raise ValidacionError(f"'{campo.nombre}' es obligatorio")
         return None
     try:
+        if campo.tipo in ("int", "float") and isinstance(valor, bool):
+            raise ValueError                       # True/False no son cantidades
         if campo.tipo == "int":
             if isinstance(valor, float) and not valor.is_integer():
                 raise ValueError
             resultado = int(valor)
         elif campo.tipo == "float":
             resultado = float(valor)
+            if not math.isfinite(resultado):       # inf y NaN no se pueden guardar en el CSV
+                raise ValueError
         elif campo.tipo == "datetime":
             resultado = valor if isinstance(valor, datetime) else datetime.fromisoformat(str(valor))
         elif campo.tipo == "date":
@@ -79,6 +84,23 @@ class BaseDatos:
                 for linea in lector:
                     self.filas[tabla.nombre].append(
                         {c.nombre: convertir(c, linea[c.nombre]) for c in tabla.campos})
+        self.verificar_integridad()
+
+    def verificar_integridad(self):
+        """Al cargar: llaves primarias sin repetir y llaves foraneas que si existen."""
+        llaves = {t.nombre: [f[t.pk] for f in self.filas[t.nombre]] for t in TABLAS}
+        for tabla in TABLAS:
+            if len(set(llaves[tabla.nombre])) != len(llaves[tabla.nombre]):
+                repetidas = sorted({k for k in llaves[tabla.nombre] if llaves[tabla.nombre].count(k) > 1})
+                raise RegistroDuplicadoError(f"{tabla.archivo}: llaves repetidas {repetidas}")
+            for campo in tabla.campos:
+                if not campo.fk:
+                    continue
+                existentes = set(llaves[campo.fk])
+                for fila in self.filas[tabla.nombre]:
+                    if fila[campo.nombre] is not None and fila[campo.nombre] not in existentes:
+                        raise IntegridadReferencialError(
+                            f"{tabla.archivo}: {campo.nombre} '{fila[campo.nombre]}' no existe en {campo.fk}")
 
     def guardar(self, nombre):
         tabla = self.tablas[nombre]
