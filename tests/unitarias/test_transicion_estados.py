@@ -16,7 +16,7 @@ PERMITIDAS = {
     "OrdenCompra": {("pedido", "recibido")},
     "OrdenProduccion": {("en_produccion", "completada")},
     "Pedido": {("pendiente", "en_curso"), ("en_curso", "completado")},
-    "Gabinete": {("pendiente", "en_produccion"), ("en_produccion", "en_espera"),
+    "Gabinete": {("pendiente", "en_produccion"), ("pendiente", "en_espera"), ("en_produccion", "en_espera"),
                  ("en_espera", "en_produccion"), ("en_produccion", "terminado"),
                  ("terminado", "almacenado")},
     "EstacionProduccion": {("disponible", "ocupada"), ("ocupada", "disponible")},

@@ -19,7 +19,7 @@ TRANSICIONES = {
     "OrdenProduccion": {"en_produccion": {"completada"}, "completada": set()},
     "Pedido": {"pendiente": {"en_curso"}, "en_curso": {"completado"}, "completado": set()},
     "Gabinete": {
-        "pendiente": {"en_produccion"},
+        "pendiente": {"en_produccion", "en_espera"},   # en_espera: EST-01 no disponible al llegar
         "en_produccion": {"en_espera", "terminado"},
         "en_espera": {"en_produccion"},
         "terminado": {"almacenado"},
