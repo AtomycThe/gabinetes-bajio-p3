@@ -69,16 +69,18 @@ def test_lote_reporta_cada_renglon_rechazado_sin_detenerse(sistema, lote):
 
 @pytest.mark.regla("PI-3")
 @pytest.mark.xfail(strict=True, raises=ImportError, reason=NO_PROGRAMADO + ": no hay calculo de capacidad")
-def test_gabinetes_que_caben_en_un_turno(sistema):
+def test_gabinetes_que_caben_en_una_jornada(sistema):
     from gabinetes_bajio.planificacion import gabinetes_en_tiempo
-    # T(n) = 58 + 14(n - 1) <= 480 min  ->  n = 31
-    assert gabinetes_en_tiempo(sistema.estaciones.listar(), 480) == 31
+    # Cap. 1.4: jornada de 8 h menos 30 min de descanso = 450 min; T(n) = 58 + 14(n - 1) <= 450  ->  n = 29
+    assert gabinetes_en_tiempo(sistema.estaciones.listar(), 450) == 29
+    assert gabinetes_en_tiempo(sistema.estaciones.listar(), 57) == 0
 
 
 @pytest.mark.regla("PI-3")
 @pytest.mark.xfail(strict=True, raises=ImportError, reason=NO_PROGRAMADO + ": no hay calculo del cuello real")
 def test_cuello_de_botella_real_con_tiempos_medidos(sistema):
     from gabinetes_bajio.planificacion import cuello_real
-    medidos = [{"id_estacion": "EST-03", "tiempo_real": 13}, {"id_estacion": "EST-04", "tiempo_real": 16},
-               {"id_estacion": "EST-04", "tiempo_real": 15}, {"id_estacion": "EST-03", "tiempo_real": 12}]
+    # Escenario simulado del Cap. 1.4: promedios reales 9, 11, 15, 17, 12 y 4 min
+    promedios = {"EST-01": 9, "EST-02": 11, "EST-03": 15, "EST-04": 17, "EST-05": 12, "EST-06": 4}
+    medidos = [{"id_estacion": e, "tiempo_real": t + d} for e, t in promedios.items() for d in (-1, 1)]
     assert cuello_real(medidos) == "EST-04"
