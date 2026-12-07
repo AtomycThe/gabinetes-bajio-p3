@@ -18,12 +18,19 @@ Docente: MCC. Eugenio Salvador Martínez Velazquez.
 
 ## Módulos
 
-| Parcial | Módulo | Carpeta |
-|---|---|---|
-| P1 | Inventario de materia prima | `src/inventario/` |
-| P2 | Pedidos y logística (Rutas del Bajío) | `src/pedidos/` |
-| P3 | Producción y calidad | `src/produccion/` |
-| — | Puntos de integración entre módulos | `src/integracion/` |
+Todo el sistema vive en el paquete `gabinetes_bajio/`:
+
+| Archivo | Contenido |
+|---|---|
+| `esquemas.py` | Entidades, columnas de cada CSV, tipos y llaves foráneas |
+| `estados.py` | Máquinas de estado |
+| `base_datos.py` | Persistencia en CSV y transacciones (todo o nada) |
+| `gestor.py` | CRUD genérico con validaciones |
+| `gestores.py` | Reglas propias de inventario (P1), pedidos (P2) y producción (P3) |
+| `planificacion.py` | Tiempo estimado de la línea y cronograma |
+| `operaciones.py` | Los puntos de integración entre módulos |
+| `excepciones.py` | Excepciones propias |
+| `datos_semilla.py` | Datos iniciales |
 
 Puntos de integración que el sistema debe cubrir:
 
@@ -52,13 +59,15 @@ Se actualiza conforme avanza el proyecto. Valores permitidos: **Implementado y p
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pytest -v
+pytest -v          # suite de pruebas
+python demo.py     # corrida de punta a punta; los CSV quedan en datos_demo/
 ```
 
 ## Estructura del repositorio
 
 ```
-src/            Código del sistema integrado (un paquete por módulo)
+gabinetes_bajio/  Código del sistema integrado
+demo.py         Demostración de punta a punta
 data/           Archivos CSV del sistema
 tests/          Suite de pytest
 aportes/        Código y documentos de P1 y P2 que trae cada integrante (sin modificar)

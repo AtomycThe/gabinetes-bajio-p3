@@ -12,3 +12,7 @@ htmlcov/
 
 # Temporales de Office
 ~$*
+
+# Datos generados al ejecutar
+datos/
+datos_demo/
