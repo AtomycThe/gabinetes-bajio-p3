@@ -27,7 +27,7 @@ Docente: MCC. Eugenio Salvador Martínez Velazquez.
 | `gabinetes_bajio/excepciones.py` | Excepciones propias |
 | `gabinetes_bajio/datos_semilla.py` | Datos iniciales |
 | `demo.py` | Corrida de punta a punta |
-| `tests/test_crud.py` | Suite de pruebas |
+| `tests/` | Suite de pruebas (ver abajo) |
 
 ## Cómo ejecutar
 
@@ -38,3 +38,21 @@ pip install -r requirements.txt
 pytest -v          # suite de pruebas
 python demo.py     # corrida de punta a punta; los CSV quedan en datos_demo/
 ```
+
+## Pruebas
+
+| Carpeta | Nivel | Qué prueba |
+|---|---|---|
+| `tests/unitarias/` | Unitaria | Partición de equivalencia, valores límite y transición de estados |
+| `tests/integracion/` | Integración | Tablas de decisión, los 4 puntos de integración y persistencia en CSV |
+| `tests/sistema/` | Sistema | Ejecuta `demo.py` completo y revisa su salida |
+| `tests/disenados/` | Diseñado | Casos para lo que aún no está programado (salen como `xfailed`) |
+| `tests/test_crud.py` | Humo | Pruebas originales del CRUD |
+
+```bash
+pytest -v                 # toda la suite; el encabezado muestra fecha y hora de ejecución
+pytest -m unitaria        # solo un nivel: unitaria, integracion, sistema, disenado o humo
+pytest --matriz           # agrega la matriz de trazabilidad (regla -> casos -> resultado)
+```
+
+Con `--matriz` también se guardan `reporte_pruebas/matriz_trazabilidad.csv` y `reporte_pruebas/resultados.csv`.

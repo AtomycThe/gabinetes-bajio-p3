@@ -113,6 +113,21 @@ def test_no_se_despacha_sin_terminar_la_orden(op, orden_liberada):
         op.despachar_pedido(res["pedido"]["id_pedido"])
 
 
+@pytest.mark.regla("RN-10")
+def test_la_orden_no_se_completa_con_gabinetes_sin_almacenar(sistema, orden_liberada):
+    res = orden_liberada(2)
+    with pytest.raises(ReglaNegocioError):
+        sistema.ordenes.actualizar(res["orden"]["id_orden"], estado="completada")
+    assert sistema.ordenes.obtener(res["orden"]["id_orden"])["estado"] == "en_produccion"
+
+
+@pytest.mark.regla("RN-11")
+def test_el_pedido_no_cambia_a_en_curso_desde_el_gestor(sistema, orden_liberada):
+    res = orden_liberada(2)
+    with pytest.raises(ReglaNegocioError):
+        sistema.pedidos.actualizar(res["pedido"]["id_pedido"], estado="en_curso")
+
+
 @pytest.mark.regla("PI-4", "RN-10", "RN-09")
 def test_almacenar_completa_la_orden_al_ultimo_gabinete(sistema, op, orden_liberada):
     res = orden_liberada(3)
