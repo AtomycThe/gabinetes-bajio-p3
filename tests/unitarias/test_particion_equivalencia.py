@@ -104,31 +104,31 @@ def test_valor_invalido_no_corrompe_el_sistema(sistema, valor):
 
 # ---------- identificadores en el CRUD ----------
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("PK")
 def test_obtener_id_inexistente(sistema):
     with pytest.raises(RegistroNoEncontradoError):
         sistema.clientes.obtener("CLI-999")
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("PK")
 def test_eliminar_id_inexistente(sistema):
     with pytest.raises(RegistroNoEncontradoError):
         sistema.clientes.eliminar("CLI-999")
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("PK")
 def test_llave_primaria_duplicada(sistema):
     with pytest.raises(RegistroDuplicadoError):
         sistema.clientes.crear(id_cliente="CLI-001", nombre="X", ciudad="Y", telefono="1")
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("PK")
 def test_llave_primaria_no_se_modifica(sistema):
     with pytest.raises(ValidacionError):
         sistema.clientes.actualizar("CLI-001", id_cliente="CLI-050")
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("RN-01")
 def test_llave_foranea_inexistente(sistema):
     with pytest.raises(IntegridadReferencialError):
         sistema.solicitudes.crear(cantidad=1, fecha_recibida=date(2026, 12, 1),
@@ -136,7 +136,7 @@ def test_llave_foranea_inexistente(sistema):
                                   id_cliente="CLI-404")
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("RN-01")
 def test_no_se_elimina_un_registro_referenciado(sistema, nueva_solicitud):
     nueva_solicitud()
     with pytest.raises(IntegridadReferencialError):
@@ -149,7 +149,7 @@ def test_campo_desconocido(sistema):
         sistema.clientes.crear(nombre="A", ciudad="B", telefono="1", color="rojo")
 
 
-@pytest.mark.regla("INT", "RN-14")
+@pytest.mark.regla("RN-01", "RN-14")
 def test_gabinete_a_estacion_inexistente(sistema, orden_liberada):
     gabinete = orden_liberada(1)["gabinetes"][0]
     sistema.gabinetes.actualizar(gabinete, estado="en_produccion", id_estacion="EST-01")

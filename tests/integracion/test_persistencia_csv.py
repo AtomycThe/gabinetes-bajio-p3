@@ -43,7 +43,7 @@ def test_csv_con_dato_de_tipo_incorrecto(sistema):
         Sistema(sistema.bd.carpeta)
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("PK")
 def test_csv_con_llave_primaria_repetida(sistema):
     _reescribir(sistema.bd.carpeta / "clientes.csv",
                 [["id_cliente", "nombre", "ciudad", "telefono"],
@@ -52,7 +52,7 @@ def test_csv_con_llave_primaria_repetida(sistema):
         Sistema(sistema.bd.carpeta)
 
 
-@pytest.mark.regla("INT")
+@pytest.mark.regla("RN-01")
 def test_csv_con_llave_foranea_rota(sistema):
     _reescribir(sistema.bd.carpeta / "solicitudes.csv",
                 [["id_solicitud", "cantidad", "fecha_recibida", "fecha_entrega", "estado",

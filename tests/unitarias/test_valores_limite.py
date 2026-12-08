@@ -14,14 +14,14 @@ LLEGADA = datetime(2026, 12, 2, 8, 0)
 
 # ---------- inventario: MP-001 tiene 600 kg y stock minimo de 200 kg ----------
 
-@pytest.mark.regla("RN-03")
+@pytest.mark.regla("RN-02")
 @pytest.mark.parametrize("retiro, queda", [(400, 200), (399.999, 200.001)],
                          ids=["queda justo en el minimo", "queda un poco arriba"])
 def test_retiro_hasta_el_stock_minimo(sistema, retiro, queda):
     assert sistema.inventario.retirar("MP-001", retiro)["stock_actual"] == pytest.approx(queda)
 
 
-@pytest.mark.regla("RN-03")
+@pytest.mark.regla("RN-02")
 def test_retiro_que_baja_del_minimo(sistema, stock):
     antes = stock()
     with pytest.raises(StockInsuficienteError):
