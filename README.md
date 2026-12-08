@@ -8,10 +8,10 @@ Docente: MCC. Eugenio Salvador Martínez Velazquez.
 
 | Integrante | Rol |
 |---|---|
-| _(nombre)_ | Arquitecto |
-| _(nombre)_ | Desarrollador CRUD |
-| _(nombre)_ | Encargado de Pruebas |
-| _(nombre)_ | Documentador / Anexo IA |
+| Cristian Jafet Padilla Servin | Arquitecto |
+| Luis Gabriel Almaraz Sanchez | Desarrollador CRUD |
+| Rodolfo Edmundo Sandoval Rodriguez | Encargado de Pruebas |
+| Emilio Humberto Rodríguez Barrón | Documentador / Anexo IA |
 
 ## Código
 
